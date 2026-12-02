@@ -1,6 +1,6 @@
 # Сборка
 
-### Из корня проекта выполните:
+### Из корня проекта выполните
 
 #### Windows
 
@@ -18,14 +18,13 @@ dotnet publish -c release -r linux-x64 --self-contained
 
 В проекте C# в конфигурации Release указана платформа x64
 
-
-### Результат на Windows:
+### Результат на Windows
 
 ```text
 bin\Release\net10.0\win-x64\publish\apiTest.exe
 ```
 
-### Результат на Linux:
+### Результат на Linux
 
 ```text
 bin\Release\net10.0\linux-x64\publish\apiTest

@@ -1,6 +1,10 @@
 ﻿using apiTest.Arena;
+using apiTest.Serialization;
 using drawer.Models;
 using RyuDotNet;
+using System.Buffers;
+using System.Collections.Concurrent;
+
 
 //using RyuCsharp;
 using System.Text;
@@ -31,8 +35,29 @@ namespace apiTest;
 
 public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
 {
+    private const int StackallocThreshold = 1024;
     private static readonly JsonEncodedText PropName_name = JsonEncodedText.Encode("name");
     private static readonly JsonEncodedText PropName_coords = JsonEncodedText.Encode("coords");
+
+    //public override void Write(Utf8JsonWriter writer, ObrazResultBlazing value, JsonSerializerOptions options)
+    //{
+    //    writer.WriteStartObject();
+
+    //    writer.WriteString(PropName_name, value.Name);
+    //    writer.WritePropertyName(PropName_coords);
+
+    //    writer.WriteStartArray();
+
+    //    Span<byte> charSpan = stackalloc byte[128];
+    //    var sp = value.Coords.Span;
+    //    for (var i = 0; i < sp.Length; i++)
+    //        //writer.WriteNumberValue(sp[i]);
+    //        writer.WriteRawValue(Ryu.WriteTo(sp[i], charSpan), true);
+
+    //    writer.WriteEndArray();
+
+    //    writer.WriteEndObject();
+    //}
 
     public override void Write(Utf8JsonWriter writer, ObrazResultBlazing value, JsonSerializerOptions options)
     {
@@ -41,15 +66,35 @@ public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
         writer.WriteString(PropName_name, value.Name);
         writer.WritePropertyName(PropName_coords);
 
-        writer.WriteStartArray();
-
-        Span<byte> charSpan = stackalloc byte[128];
         var sp = value.Coords.Span;
-        for (var i = 0; i < sp.Length; i++)
-            //writer.WriteNumberValue(sp[i]);
-            writer.WriteRawValue(Ryu.WriteTo(sp[i], charSpan), true);
 
-        writer.WriteEndArray();
+        var maxLength = 2 + (sp.Length * (ShortestDoubleFormatter.MaxLength + 1));
+        byte[]? rented = null;
+        var buffer = maxLength <= StackallocThreshold
+            ? stackalloc byte[StackallocThreshold]
+            : (rented = ArrayPool<byte>.Shared.Rent(maxLength));
+        try
+        {
+            var position = 0;
+            buffer[position++] = (byte)'[';
+
+            for (var i = 0; i < sp.Length; i++)
+            {
+                position += FormatNumber(sp[i], buffer[position..]);
+                buffer[position++] = (byte)',';
+            }
+
+            if (sp.Length > 0) position--;
+
+            buffer[position++] = (byte)']';
+            writer.WriteRawValue(buffer[..position], skipInputValidation: true);
+        }
+        finally
+        {
+            if (rented is not null)            
+                ArrayPool<byte>.Shared.Return(rented);
+        }
+
 
         writer.WriteEndObject();
     }
@@ -58,6 +103,11 @@ public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
     {
         throw new NotImplementedException();
     }
+
+
+    private static int FormatNumber(double value, Span<byte> destination) => double.IsFinite(value)
+        ? ShortestDoubleFormatter.Format(value, destination)
+        : throw new JsonException("Coordinates must be finite numbers.");
 }
 
 /** Упрощённая запись double в строку */

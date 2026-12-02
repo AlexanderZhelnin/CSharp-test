@@ -1,15 +1,17 @@
-﻿using Microsoft.Extensions.ObjectPool;
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 
 namespace apiTest.Arena;
 
+/** Менеджер памяти Арена */
 public partial class ArenaAllocator<T>() : IDisposable
 {
     private static readonly ConcurrentBag<ArenaAllocator<T>> pools = [];
 
+    /** Текущий буфер из которого выделяется память */
     private T[] _buffer = GC.AllocateUninitializedArray<T>(256);
 
+    /** Счётчик */
     private int _count = 0;
 
     /** Получение Аллокатора с предполагаемой размерностью */
@@ -20,6 +22,7 @@ public partial class ArenaAllocator<T>() : IDisposable
         return result;
     }
 
+    /** Выделение памяти из буфера */
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Memory<T> Alloc(int length)
     {
@@ -45,6 +48,7 @@ public partial class ArenaAllocator<T>() : IDisposable
         _count = newCount;
     }
 
+    /** Размерность буфера */ 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int GrowCap(int oldCap, int need)
     {
@@ -57,16 +61,12 @@ public partial class ArenaAllocator<T>() : IDisposable
     }
 
 
-    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
+    
+    /** Возвращаем Арену в пул */
     public void Dispose()
     {
         _count = 0;
 
-        //while (_used.TryDequeue(out var result)) _availablе.Enqueue(result);
         pools.Add(this);
-
     }
-
-    //[MethodImpl(MethodImplOptions.AggressiveInlining)]
-    //public void Clear() { _count = 0; }
 }
