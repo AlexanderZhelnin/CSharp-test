@@ -122,6 +122,7 @@ internal static class Drawer
                     {
                         Name = g.Name,
                         Coords = g.Coords.OptimizeBlazing(allocator, distance).Translate(ref pr)
+                        // Coords = g.Coords.OptimizeVictor(allocator, distance).Translate(ref pr)
                     };
                 }
                 else
@@ -134,6 +135,7 @@ internal static class Drawer
                                 {
                                     Name = g.Name,
                                     Coords = cs.OptimizeBlazing(allocator, distance).Translate(ref pr)
+                                    // Coords = cs.OptimizeVictor(allocator, distance).Translate(ref pr)
                                 };
                             break;
                         case GrTypeEnum.Polygon:
@@ -144,9 +146,8 @@ internal static class Drawer
                                     {
                                         Name = g.Name,
                                         Coords = cs.OptimizeBlazing(allocator, distance).Translate(ref pr)
+                                        // Coords = cs.OptimizeVictor(allocator, distance).Translate(ref pr)
                                     };
-
-
                             }
                             break;
                     }
