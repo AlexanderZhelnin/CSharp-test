@@ -107,11 +107,12 @@ internal static class Calc
             *p2 = *p1; p2++;
             *p2 = *(p1 + 1); p2++;
 
+            var vP1 = Vector128.Load(p1 + index1);
+            var vP2 = Vector128.Load(p1 + index2);
+
             for (var i = 4; i < mas.Length; i += 2)
             {
                 var vP = Vector128.Load(p1 + i);
-                var vP1 = Vector128.Load(p1 + index1);
-                var vP2 = Vector128.Load(p1 + index2);
 
                 //var ab = Sse41.Subtract(vP, vP1);
                 var ab = vP - vP1;
@@ -130,7 +131,7 @@ internal static class Calc
                 else
                 {
                     //var param = Sse41.DotProduct(ab, cd, 255)[0] / lenSQ;
-                    var param = ab[0] * cd[0] + ab[1] * cd[1];
+                    var param = Vector128.Sum(ab * cd);//ab[0] * cd[0] + ab[1] * cd[1];
                     if (param < 0)
                         xy = vP1;
                     else if (param > 1)
@@ -143,11 +144,13 @@ internal static class Calc
                 //var dP = Sse41.Subtract(vP, xy);
                 var dP = vP - xy;
 
-                //if (Sse41.DotProduct(dP, dP, 255)[0] < l)
-                if (dP[0] * dP[0] + dP[1] * dP[1] < l)
+                //if (dP[0] * dP[0] + dP[1] * dP[1] >= lSq)
+                if (Vector128.Sum(dP * dP) >= lSq)
                 {
                     (index1, index2) = (i - 2, i);
 
+                    vP1 = Vector128.Load(p1 + index1);
+                    vP2 = vP;//Vector128.Load(p1 + index2);
 
                     *p2 = *(p1 + index1); p2++;
                     *p2 = *(p1 + index1 + 1); p2++;
@@ -157,7 +160,7 @@ internal static class Calc
             *p2 = *(p1 + count - 2); p2++;
             *p2 = *(p1 + count - 1); p2++;
 
-            return result[..(int)((double*)p2 - dest)];
+            return result[..(int)(p2 - dest)];
         }
     }
 
@@ -212,7 +215,7 @@ internal static class Calc
 
 
         ReadOnlySpan<double> sp = mas.AsSpan();
-        
+
         //double[] coordsArray = GC.AllocateUninitializedArray<double>(sp.Length);
         var coordsArray = allocator.Alloc(sp.Length);
 

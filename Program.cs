@@ -299,7 +299,7 @@ app.MapGet("/mapJSONBlazing", async (HttpContext context, double x = 0, double y
     var pr1 = new DrawProperties1()
     {
         Mashtab = pr.Mashtab,
-        Scale = pr.Scale,
+        Scale = 1 / pr.Scale,
         ScaleVector = new Vector<double>([pr.Scale, -pr.Scale, pr.Scale, -pr.Scale]),
         LeftTop = new Vector<double>([pr.Left + x, pr.Top + y, pr.Left + x, pr.Top + y])
     };

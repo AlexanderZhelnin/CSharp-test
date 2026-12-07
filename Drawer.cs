@@ -25,14 +25,14 @@ internal static class Drawer
                 switch (l.Type)
                 {
                     case GrTypeEnum.Line:
-                        foreach (var cs in Polyline.ClipPolyline(g, rect))                        
+                        foreach (var cs in Polyline.ClipPolyline(g, rect))
                             visit(g.Name, cs);
-                        
+
                         break;
                     case GrTypeEnum.Polygon:
                         {
                             var cs = Polygon.ClipPolygon(g, rect);
-                            if (cs.Length > 0)                            
+                            if (cs.Length > 0)
                                 visit(g.Name, cs);
                         }
                         break;
@@ -137,6 +137,7 @@ internal static class Drawer
                                     Coords = cs.OptimizeBlazing(allocator, distance).Translate(ref pr)
                                     // Coords = cs.OptimizeVictor(allocator, distance).Translate(ref pr)
                                 };
+
                             break;
                         case GrTypeEnum.Polygon:
                             {
