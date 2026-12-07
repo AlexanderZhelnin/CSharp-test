@@ -121,8 +121,7 @@ internal static class Calc
                 var cd = vP2 - vP1;
 
                 // lenSQ = c*c + d*d (используем dot product с маской 255 для суммирования всех элементов)
-                //var lenSQ = Sse41.DotProduct(cd, cd, 255)[0];
-                var lenSQ = cd[0] * cd[0] + cd[1] * cd[1];
+                var lenSQ = Vector128.Sum(cd * cd);
 
                 // Вычисляем ближайшую точку на линии
                 Vector128<double> xy;
@@ -130,14 +129,12 @@ internal static class Calc
                     xy = vP1;
                 else
                 {
-                    //var param = Sse41.DotProduct(ab, cd, 255)[0] / lenSQ;
-                    var param = Vector128.Sum(ab * cd);//ab[0] * cd[0] + ab[1] * cd[1];
+                    var param = Vector128.Sum(ab * cd); //ab[0] * cd[0] + ab[1] * cd[1];
                     if (param < 0)
                         xy = vP1;
                     else if (param > 1)
                         xy = vP2;
                     else
-                        //xy = Sse41.Add(vP1, Sse41.Multiply(cd, Vector128.Create(param)));
                         xy = vP1 + cd * param;
                 }
 
