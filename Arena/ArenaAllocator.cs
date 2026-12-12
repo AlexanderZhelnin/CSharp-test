@@ -48,7 +48,7 @@ public partial class ArenaAllocator<T>() : IDisposable
         _count = newCount;
     }
 
-    /** Размерность буфера */ 
+    /** Размерность буфера */
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int GrowCap(int oldCap, int need)
     {
@@ -60,13 +60,19 @@ public partial class ArenaAllocator<T>() : IDisposable
         return newCap;
     }
 
-
-    
     /** Возвращаем Арену в пул */
     public void Dispose()
     {
         _count = 0;
 
         pools.Add(this);
+    }
+
+
+
+    /** Инфомрация */
+    public static int[] Info()
+    {
+        return new[] { pools.Count, pools.Max(p => p._buffer.Length) };
     }
 }

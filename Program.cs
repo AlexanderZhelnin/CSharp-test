@@ -1,15 +1,23 @@
-﻿using apiTest;
+﻿using BenchmarkDotNet.Running;
+using apiTest;
 using apiTest.Arena;
+using apiTest.Serialization;
 using drawer;
 using drawer.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.ResponseCompression;
+using System.Buffers;
 using System.Diagnostics;
 //using LinkDotNet.StringBuilder;
 using System.Numerics;
+using System.Text.Json;
+using System.Runtime;
 
 
+//BenchmarkRunner.Run(typeof(bench.Benchmarks).Assembly);
+//return;
 Init.tt();
+
 
 //var builder = WebApplication.CreateBuilder(args);
 var builder = WebApplication.CreateSlimBuilder(args);
@@ -49,7 +57,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 //});
 
 
-builder.Services.AddScoped<ArenasService>();
+// builder.Services.AddScoped<ArenasService>();
 
 //// Регистрация службы ограничения скорости
 //builder.Services.AddRateLimiter(options =>
@@ -148,36 +156,6 @@ app.MapGet("/mapPerformance", (double x = 0, double y = 0) =>
 
 });
 
-//app.MapGet("/mapBlazing", (ArenasService arenas, double x = 0, double y = 0) =>
-//{
-//    x /= 100;
-//    y /= 100;
-
-//    var vadd = new Vector<double>([x, y, x, y]);
-//    var pr1 = new DrawProperties1
-//    {
-//        Mashtab = pr.Mashtab,
-//        Scale = pr.Scale,
-//        ScaleVector = new Vector<double>([pr.Scale, -pr.Scale, pr.Scale, -pr.Scale]),
-//        LeftTop = pr.LeftTop + vadd
-//    };
-
-//    var rect1 = new Rect
-//    {
-//        Left = rect.Left + x,
-//        Top = rect.Top + y,
-//        Bottom = rect.Bottom,
-//        Right = rect.Right
-//    };
-
-//    return Init.ls.BuildBlazing(
-//        arenas.Get<double>(),
-//        arenas.Get<ObrazResultBlazing>(),
-//        arenas.Get<LayerResultBlazing>(), ref pr1, ref rect1)
-//        .Length;
-//});
-
-
 app.MapGet("/mapBlazing", async (HttpContext context, double x = 0, double y = 0) =>
 {
     x /= 100;
@@ -258,38 +236,6 @@ app.MapGet("/mapJSON", (double x = 0, double y = 0) =>
 //.WithDescription("Выбирает геоданные по области, отсекает приметивы по оласти, оптимизирует координаты, преобразовывает к экранным")
 //.Produces<Layer[]>(StatusCodes.Status200OK);
 
-//app.MapGet("/mapJSONBlazing", (ArenasService arenas, double x = 0, double y = 0) =>
-//{
-//    x /= 100;
-//    y /= 100;
-
-//    var pr1 = new DrawProperties1()
-//    {
-//        Mashtab = pr.Mashtab,
-//        Scale = pr.Scale,
-//        ScaleVector = new Vector<double>([pr.Scale, -pr.Scale, pr.Scale, -pr.Scale]),
-//        LeftTop = new Vector<double>([pr.Left + x, pr.Top + y, pr.Left + x, pr.Top + y])
-//    };
-
-//    var rect1 = new Rect
-//    {
-//        Left = rect.Left + x,
-//        Top = rect.Top + y,
-//        Bottom = rect.Bottom,
-//        Right = rect.Right
-//    };
-
-//    return Init.ls.BuildBlazing(
-//        arenas.Get<double>(),
-//        arenas.Get<ObrazResultBlazing>(),
-//        arenas.Get<LayerResultBlazing>(),
-//        ref pr1, ref rect1)[..5];
-//});
-//.WithTags("Map")
-//.WithSummary("Blazing Получение преобразованных геоданных")
-//.WithDescription("Выбирает геоданные по области, отсекает приметивы по оласти, оптимизирует координаты, преобразовывает к экранным")
-//.Produces<Layer[]>(StatusCodes.Status200OK);
-
 
 app.MapGet("/mapJSONBlazing", async (HttpContext context, double x = 0, double y = 0) =>
 {
@@ -324,7 +270,6 @@ app.MapGet("/mapJSONBlazing", async (HttpContext context, double x = 0, double y
             lA,
             ref pr1, ref rect1)[..5];
 
-        context.Response.ContentType = "application/json";
         await context.Response.WriteAsJsonAsync(result);
     }
     finally
@@ -334,6 +279,7 @@ app.MapGet("/mapJSONBlazing", async (HttpContext context, double x = 0, double y
         lA.Dispose();
     }
 });
+
 
 const string STR1 = "asrgfsadf12421";
 const string STR2 = "asrgfsadf12321";
@@ -426,6 +372,19 @@ app.MapGet("/naturalsortHack", NaturalSortHack);
 //.WithSummary("Хакерское Натуральное сравнение 10000 строк")
 //.WithDescription("Фукнция используется в натуральной сортировке");
 
+
+app.MapGet("/arena", () =>
+{
+    return new { dA = ArenaAllocator<double>.Info(), oA = ArenaAllocator<ObrazResultBlazing>.Info(), la = ArenaAllocator<LayerResultBlazing>.Info() };
+});
+
+app.MapGet("/compact", () =>
+{
+    GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+    GC.Collect();
+
+    return true;
+});
 
 //app.UseSwagger();
 //app.UseSwaggerUI();

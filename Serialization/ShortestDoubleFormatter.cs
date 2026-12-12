@@ -42,16 +42,15 @@ internal static class ShortestDoubleFormatter
         var bits = BitConverter.DoubleToUInt64Bits(value);
         var ieeeMantissa = bits & ((1UL << MantissaBits) - 1);
         var ieeeExponent = (uint)(bits >> MantissaBits) & ((1U << ExponentBits) - 1);
-        if (ieeeExponent == (1U << ExponentBits) - 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(value), value, "Only finite values can be formatted.");
-        }
+        //if (ieeeExponent == (1U << ExponentBits) - 1)
+        //{
+        //    throw new ArgumentOutOfRangeException(nameof(value), value, "Only finite values can be formatted.");
+        //}
 
         var position = 0;
         if ((long)bits < 0)
-        {
             destination[position++] = (byte)'-';
-        }
+
 
         if (ieeeExponent == 0 && ieeeMantissa == 0)
         {
@@ -96,17 +95,11 @@ internal static class ShortestDoubleFormatter
             if (q <= 21)
             {
                 if (mv % 5 == 0)
-                {
                     vrIsTrailingZeros = IsMultipleOfPowerOf5(mv, q);
-                }
                 else if (acceptBounds)
-                {
                     vmIsTrailingZeros = IsMultipleOfPowerOf5(mv - 1 - mmShift, q);
-                }
                 else if (IsMultipleOfPowerOf5(mv + 2, q))
-                {
                     vp--;
-                }
             }
         }
         else
@@ -121,30 +114,21 @@ internal static class ShortestDoubleFormatter
             {
                 vrIsTrailingZeros = true;
                 if (acceptBounds)
-                {
                     vmIsTrailingZeros = mmShift == 1;
-                }
                 else
-                {
                     vp--;
-                }
             }
             else if (q < 63)
-            {
                 vrIsTrailingZeros = (mv & ((1UL << q) - 1)) == 0;
-            }
         }
 
         var removed = 0;
         ulong significand;
         if (vmIsTrailingZeros || vrIsTrailingZeros)
-        {
             significand = RemoveDigitsGeneral(ref vr, ref vp, ref vm, ref removed, acceptBounds, vmIsTrailingZeros, vrIsTrailingZeros);
-        }
         else
-        {
             significand = RemoveDigitsCommon(ref vr, ref vp, ref vm, ref removed);
-        }
+
 
         var exponent = e10 + removed;
         while (significand % 10 == 0)
@@ -194,7 +178,6 @@ internal static class ShortestDoubleFormatter
         }
 
         if (vmIsTrailingZeros)
-        {
             while (vm % 10 == 0)
             {
                 vrIsTrailingZeros &= lastRemovedDigit == 0;
@@ -202,12 +185,11 @@ internal static class ShortestDoubleFormatter
                 (vr, vp, vm) = (vr / 10, vp / 10, vm / 10);
                 removed++;
             }
-        }
+
 
         if (vrIsTrailingZeros && lastRemovedDigit == 5 && vr % 2 == 0)
-        {
             lastRemovedDigit = 4;
-        }
+
 
         var roundUp = (vr == vm && (!acceptBounds || !vmIsTrailingZeros)) || lastRemovedDigit >= 5;
         return vr + (roundUp ? 1UL : 0UL);
@@ -323,10 +305,7 @@ internal static class ShortestDoubleFormatter
         var high1 = Math.BigMul(m, multiplier.High, out var low1);
         var high0 = Math.BigMul(m, multiplier.Low, out _);
         var sum = high0 + low1;
-        if (sum < high0)
-        {
-            high1++;
-        }
+        if (sum < high0) high1++;
 
         var distance = shift - 64;
         return (high1 << (64 - distance)) | (sum >> distance);

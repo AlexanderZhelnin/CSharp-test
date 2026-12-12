@@ -80,7 +80,7 @@ public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
 
             for (var i = 0; i < sp.Length; i++)
             {
-                position += FormatNumber(sp[i], buffer[position..]);
+                position += ShortestDoubleFormatter.Format(sp[i], buffer[position..]);
                 buffer[position++] = (byte)',';
             }
 
@@ -91,7 +91,7 @@ public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
         }
         finally
         {
-            if (rented is not null)            
+            if (rented is not null)
                 ArrayPool<byte>.Shared.Return(rented);
         }
 
@@ -109,6 +109,22 @@ public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
         ? ShortestDoubleFormatter.Format(value, destination)
         : throw new JsonException("Coordinates must be finite numbers.");
 }
+
+
+//public class JsonEncodedTextConverter : JsonConverter<JsonEncodedText>
+//{
+//    public override JsonEncodedText Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+//    {
+//        var s = reader.GetString();
+//        return JsonEncodedText.Encode(s ?? "");
+        
+//    }
+
+//    public override void Write(Utf8JsonWriter writer, JsonEncodedText value, JsonSerializerOptions options)
+//    {
+//        throw new NotImplementedException();
+//    }
+//}
 
 /** Упрощённая запись double в строку */
 // public class MemoryDoubleConverter : JsonConverter<Memory<double>>

@@ -40,7 +40,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!--<PackageReference Include="LinkDotNet.StringBuilder" Version="3.4.2" />-->
+    <!--<PackageReference Include="LinkDotNet.StringBuilder" Version="3.4.2" />-->    
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers" Version="18.7.37220.1" />  
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
     <!--<PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.11" />-->
     <!--<PackageReference Include="mimalloc-csharp" Version="1.0.7" />-->

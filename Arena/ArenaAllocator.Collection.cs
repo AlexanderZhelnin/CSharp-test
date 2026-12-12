@@ -16,12 +16,11 @@ public struct ArenaList<T>(Memory<T> items, ArenaAllocator<T> arena)
     public void Append(ReadOnlySpan<T> item)
     {
         var count = Count + item.Length;
-        if (count <= items.Length)
+        if (count > items.Length)
             items = arena.Alloc(count + 256);
 
-
         item.CopyTo(items.Span[Count..]);
-        
+
         Count = count;
     }
 
