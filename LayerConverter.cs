@@ -16,57 +16,13 @@ namespace apiTest;
 
 
 /** Запись double в строку с алгоритмом Ryu */
-//public class MemoryDoubleRyuConverter : JsonConverter<Memory<double>>
-//{
-//   public override void Write(Utf8JsonWriter writer, Memory<double> value, JsonSerializerOptions options)
-//   {
-//       Span<char> charSpan = stackalloc char[128];
-//       var sp = value.Span;
-//       for (var i = 0; i < sp.Length; i++)
-//           writer.WriteRawValue(RyuDotNet.Ryu.WriteTo(sp[i], charSpan), true);
-//       //  writer.WriteNumberValue(sp[i]);
-//   }
-
-//   public override Memory<double> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-//   {
-//       throw new NotImplementedException();
-//   }
-//}
-
-public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
+public class MemoryDoubleConverter : JsonConverter<Memory<double>>
 {
     private const int StackallocThreshold = 1024;
-    private static readonly JsonEncodedText PropName_name = JsonEncodedText.Encode("name");
-    private static readonly JsonEncodedText PropName_coords = JsonEncodedText.Encode("coords");
 
-    //public override void Write(Utf8JsonWriter writer, ObrazResultBlazing value, JsonSerializerOptions options)
-    //{
-    //    writer.WriteStartObject();
-
-    //    writer.WriteString(PropName_name, value.Name);
-    //    writer.WritePropertyName(PropName_coords);
-
-    //    writer.WriteStartArray();
-
-    //    Span<byte> charSpan = stackalloc byte[128];
-    //    var sp = value.Coords.Span;
-    //    for (var i = 0; i < sp.Length; i++)
-    //        //writer.WriteNumberValue(sp[i]);
-    //        writer.WriteRawValue(Ryu.WriteTo(sp[i], charSpan), true);
-
-    //    writer.WriteEndArray();
-
-    //    writer.WriteEndObject();
-    //}
-
-    public override void Write(Utf8JsonWriter writer, ObrazResultBlazing value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, Memory<double> value, JsonSerializerOptions options)
     {
-        writer.WriteStartObject();
-
-        writer.WriteString(PropName_name, value.Name);
-        writer.WritePropertyName(PropName_coords);
-
-        var sp = value.Coords.Span;
+        var sp = value.Span;
 
         var maxLength = 2 + (sp.Length * (ShortestDoubleFormatter.MaxLength + 1));
         byte[]? rented = null;
@@ -94,6 +50,58 @@ public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
             if (rented is not null)
                 ArrayPool<byte>.Shared.Return(rented);
         }
+    }
+
+    public override Memory<double> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        throw new NotImplementedException();
+    }
+}
+
+public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
+{
+    private const int StackallocThreshold = 1024;
+    private static readonly JsonEncodedText PropName_name = JsonEncodedText.Encode("name");
+    private static readonly JsonEncodedText PropName_coords = JsonEncodedText.Encode("coords");
+
+    public unsafe override void Write(Utf8JsonWriter writer, ObrazResultBlazing value, JsonSerializerOptions options)
+    {
+        writer.WriteStartObject();
+
+        writer.WriteString(PropName_name, value.Name);
+        writer.WritePropertyName(PropName_coords);
+
+        var sp = value.Coords.Span;
+
+        var maxLength = 2 + (sp.Length * (ShortestDoubleFormatter.MaxLength + 1));
+
+        var buffer = stackalloc byte[StackallocThreshold];
+
+        //byte[]? rented = null;        
+        //var buffer = maxLength <= StackallocThreshold
+        //    ? stackalloc byte[StackallocThreshold]
+        //    : (rented = ArrayPool<byte>.Shared.Rent(maxLength));
+        //try
+        //{
+            var position = 0;
+            buffer[position++] = (byte)'[';
+
+            for (var i = 0; i < sp.Length; i++)
+            {
+                position += ShortestDoubleFormatter.Format(sp[i], buffer[position..]);
+                buffer[position++] = (byte)',';
+            }
+
+            if (sp.Length > 0) position--;
+
+            buffer[position++] = (byte)']';
+            writer.WriteRawValue(buffer[..position], skipInputValidation: true);
+        //}
+        //finally
+        //{
+        //    if (rented is not null)
+        //        ArrayPool<byte>.Shared.Return(rented);
+        //}
 
 
         writer.WriteEndObject();

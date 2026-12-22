@@ -103,7 +103,8 @@ public struct ObrazResultBlazing
     /** Имя графического образа */
     public string Name { get; set; }
 
-    // Добавляем быстрое преобразования double в строку
+
     /** Координаты графического образа */
+    //[JsonConverter(typeof(MemoryDoubleConverter))]
     public Memory<double> Coords { get; set; }
 }

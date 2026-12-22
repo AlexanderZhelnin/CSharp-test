@@ -81,7 +81,7 @@ internal static class Drawer
     /// <param name="rect">Прямоугольник для отсечения</param>
     /// <returns>Результат отсечения и преобразования к экранным координатам</returns>
 
-    public unsafe static Memory<LayerResultBlazing> BuildBlazing(this Legend[] ls,
+    public static Memory<LayerResultBlazing> BuildBlazing(this Legend[] ls,
         ArenaAllocator<double> allocator,
         ArenaAllocator<ObrazResultBlazing> allocatorObrazes,
         ArenaAllocator<LayerResultBlazing> allocatorResult,
@@ -108,10 +108,8 @@ internal static class Drawer
 
             var index = 0;
 
-
             for (int j = 0; j < l.Primitives.Length; j++)
             {
-
                 var g = l.Primitives[j];
                 var r = g.Rect;
 
@@ -121,8 +119,9 @@ internal static class Drawer
                     gSp[index++] = new()
                     {
                         Name = g.Name,
-                        Coords = g.Coords.OptimizeBlazing(allocator, distance).Translate(ref pr)
-                        // Coords = g.Coords.OptimizeVictor(allocator, distance).Translate(ref pr)
+                        Coords = g.Coords
+                            .OptimizeBlazing(allocator, distance)
+                            .Translate(ref pr)
                     };
                 }
                 else
@@ -134,8 +133,9 @@ internal static class Drawer
                                 gSp[index++] = new()
                                 {
                                     Name = g.Name,
-                                    Coords = cs.OptimizeBlazing(allocator, distance).Translate(ref pr)
-                                    // Coords = cs.OptimizeVictor(allocator, distance).Translate(ref pr)
+                                    Coords = cs
+                                        .OptimizeBlazing(allocator, distance)
+                                        .Translate(ref pr)
                                 };
 
                             break;
@@ -146,8 +146,9 @@ internal static class Drawer
                                     gSp[index++] = new()
                                     {
                                         Name = g.Name,
-                                        Coords = cs.OptimizeBlazing(allocator, distance).Translate(ref pr)
-                                        // Coords = cs.OptimizeVictor(allocator, distance).Translate(ref pr)
+                                        Coords = cs
+                                            .OptimizeBlazing(allocator, distance)
+                                            .Translate(ref pr)
                                     };
                             }
                             break;
