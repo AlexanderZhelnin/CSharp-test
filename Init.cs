@@ -51,7 +51,7 @@ public static class Init
             var a = new { dA = ArenaAllocator<double>.Get(), oA = ArenaAllocator<ObrazResultBlazing>.Get(), lA = ArenaAllocator<LayerResultBlazing>.Get() };
 
             a.dA.Alloc(131072);
-            a.oA.Alloc(16384);
+            a.oA.Alloc(65536);
             a.lA.Alloc(256);
             mas.Add(a);
         }

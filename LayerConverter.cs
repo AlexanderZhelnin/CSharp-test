@@ -75,7 +75,7 @@ public class ObrazResultBlazingConverter : JsonConverter<ObrazResultBlazing>
 
         var maxLength = 2 + (sp.Length * (ShortestDoubleFormatter.MaxLength + 1));
 
-        var buffer = stackalloc byte[StackallocThreshold];
+        Span<byte> buffer = stackalloc byte[StackallocThreshold];
 
         //byte[]? rented = null;        
         //var buffer = maxLength <= StackallocThreshold

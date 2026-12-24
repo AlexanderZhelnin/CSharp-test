@@ -103,7 +103,7 @@ internal static class Drawer
 
             if (l.MashtabRange.Min > pr.Mashtab || l.MashtabRange.Max < pr.Mashtab) continue;
 
-            var mas = allocatorObrazes.Alloc(l.Primitives.Length);
+            var mas = allocatorObrazes.Alloc(l.Primitives.Length * 4);
             var gSp = mas.Span;
 
             var index = 0;
